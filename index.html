@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Texfab ERP Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+
+</head>
+<body>
+
+  <div class="erp-form">
+  <button id="refreshBtn" title="Refresh Page" style="
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 8px;
+    font-size: 14px;
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  ">🔄Refresh</button>
+
+    <h2>Rainbow Challan Summary</h2>
+    <table>
+      <tr>
+        <td><label for="from">From:</label></td>
+        <td colspan="3">
+          <select id="from">
+            <option value="">Loading...</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td><label for="date">Date:</label></td>
+        <td><input type="text" id="date" readonly /></td>
+        <td><label for="erp">Challan No (ERP):</label></td>
+        <td><input type="text" id="erp" placeholder="ERP / 01" /></td>
+      </tr>
+    </table>
+
+    <div class="selected-preview">
+      <strong>Selected Challan No:</strong>
+      <span id="selectedChallanText">None</span>
+    </div>
+
+    <div class="dropdown-container">
+      <input type="text" id="searchInput" placeholder="Click here to open dropdown & search..." readonly />
+      <div id="challanDropdown" class="hidden">
+  <div class="dropdown-actions" style="margin-bottom: 8px;">
+    <button id="selectAllBtn">Select All</button>
+    <button id="clearBtn">Clear</button>
+    <button id="closeBtn">Close</button>
+  </div>
+  <div id="challanList"></div>
+</div>
+
+    </div>
+
+    <!-- Main Challan Details Table -->
+    <div id="liveTableContainer" class="hidden">
+      <h3>Challan Details</h3>
+      <table id="liveTable">
+        <thead>
+          <tr>
+            <th>Challan Date</th>
+            <th>Challan No</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Comment</th>
+            <th>RTF</th>
+            <th>Style</th>
+            <th>Color</th>
+            <th>Component</th>
+            <th>Size</th>
+            <th>Qty</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Summary Table -->
+    <div id="summaryContainer" class="hidden">
+      <h3>Summary by Date</h3>
+      <table id="summaryTable">
+        <thead>
+          <tr>
+            <th>S.No</th>
+            <th>Challan Date</th>
+            <th>Total Qty</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div style="text-align:center; margin-top:20px;">
+  <button id="saveBtn">Save Data</button>
+</div>
+
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
