@@ -201,12 +201,15 @@ console.log("Filtered challans:", filteredChallans);
           `;
         }).join("");
 
-        summaryBody.innerHTML += `
-          <tr style="font-weight:bold; background:#f0f0f0;">
-            <td colspan="2">Grand Total</td>
-            <td>${grandTotal}</td>
-          </tr>
-        `;
+summaryBody.innerHTML += `
+  <tr style="font-weight:bold; background:#f0f0f0;">
+    <td></td>
+    <td style="text-align:right;">Total</td>
+    <td>${grandTotal}</td>
+  </tr>
+`;
+
+
         summaryContainer.classList.remove("hidden");
       });
     });
@@ -304,53 +307,107 @@ const sheetRows = tableData.map(row => [
     pdf.setFontSize(10);
     pdf.text(`Date: ${date}`, 14, 25);
     pdf.text(`From: ${from}`, 14, 32);
-    pdf.text(`Challan No (ERP): ${erp}`, 14, 39);
+    pdf.text(`Challan No (ERP): ${erp}`, 14, 39); // ✅ shift upward by 4 units
+
+
     pdf.text(`Selected Challans: ${selectedChallanText.textContent}`, 15, 45, {
   maxWidth: 270,       // ✅ wrap within 270 units
   align: 'left'
 });
 
+const challanCount = selectedChallanText.textContent.split(",").length;
+const challanOffset = challanCount > 10 ? 20 : 0; // ✅ shift if more than 10 challans
 
     // Main Table for PDF
     pdf.setFontSize(14);
-    pdf.text("Challan Details", 14, 60);
-    pdf.autoTable({
-      startY: 65,
-      head: [["From","To","Comment","RTF","Style","Color","Component","Size","Qty"]],
-      body: pdfRows.map(row => row.slice(2)), // ✅ removes Challan Date & Challan No
-      tableWidth: 'auto',
-      styles: {
-        fontSize: 9,
-        cellPadding: 2,
-        halign: 'center',
-        valign: 'middle',
-        overflow: 'visible',
-        whiteSpace: 'nowrap'
-      },
-      theme: 'grid',
-    });
+    pdf.text("Challan Details", 14, 60 + challanOffset);
+
+   pdf.autoTable({
+  startY: 65 + challanOffset,
+  head: [["From","To","Comment","RTF","Style","Color","Component","Size","Qty"]],
+  body: pdfRows.map(row => row.slice(2)),
+  tableWidth: 'auto',
+  styles: {
+    fontSize: 9,
+    cellPadding: 2,
+    halign: 'center',
+    valign: 'middle',
+    overflow: 'visible',
+    whiteSpace: 'nowrap'
+  },
+  theme: 'grid',
+
+  // ✅ Reserve space at the top on every page
+  margin: { top: 50 },
+
+  // ✅ Draw ERP header on pages 2+
+didDrawPage: (data) => {
+  const pageNumber = pdf.internal.getCurrentPageInfo().pageNumber;
+
+  // ✅ ERP number top-left (sirf 2nd page se)
+  if (pageNumber > 1) {
+    pdf.setFontSize(10);
+    pdf.text(`Challan No (ERP): ${erp}`, 14, 35);
+  }
+
+  // ✅ Page number bottom center (sabhi pages par)
+  pdf.setFontSize(10);
+  pdf.text(
+    String(pageNumber), // 👈 sirf number show karega
+    pdf.internal.pageSize.getWidth() / 2,   // center horizontally
+    pdf.internal.pageSize.getHeight() - 10, // 10 units above bottom
+    { align: 'center' }
+  );
+}
+
+});
+
 
     // Summary Table
     let finalY = pdf.lastAutoTable.finalY + 10;
     pdf.setFontSize(14);
     pdf.text("Summary by Date", 14, finalY);
-    pdf.autoTable({
-      startY: finalY + 5,
-      head: [["S.No","Challan Date","Total Qty"]],
-      body: summaryRows,
-      styles: {
-        fontSize: 10,
-        cellPadding: 3,
-        halign: 'center',
-        valign: 'middle'
-      },
-      columnStyles: {
-        0: { cellWidth: 50 },
-        1: { cellWidth: 50 },
-        2: { cellWidth: 50 }
-      },
-      theme: 'grid'
-    });
+pdf.autoTable({
+  startY: finalY + 5 + challanOffset,
+  head: [["S.No","Challan Date","Total Qty"]],
+  body: summaryRows,
+  styles: {
+    fontSize: 10,
+    cellPadding: 3,
+    halign: 'center',
+    valign: 'middle'
+  },
+  columnStyles: {
+    0: { cellWidth: 50 },
+    1: { cellWidth: 50 },
+    2: { cellWidth: 50 }
+  },
+  theme: 'grid',
+
+  // ✅ Reserve space at the top on every page
+  margin: { top: 50 },
+
+  // ✅ ERP header on pages 2+
+didDrawPage: (data) => {
+  const pageNumber = pdf.internal.getCurrentPageInfo().pageNumber;
+
+  // ✅ ERP number top-left (sirf 2nd page se)
+  if (pageNumber > 1) {
+    pdf.setFontSize(10);
+    pdf.text(`Challan No (ERP): ${erp}`, 14, 35);
+  }
+
+  // ✅ Page number bottom center (sabhi pages par)
+  pdf.setFontSize(10);
+  pdf.text(
+    String(pageNumber), // 👈 sirf number show karega
+    pdf.internal.pageSize.getWidth() / 2,   // center horizontally
+    pdf.internal.pageSize.getHeight() - 10, // 10 units above bottom
+    { align: 'center' }
+  );
+}
+
+});
 
     // Save PDF
     pdf.save("ERP_Dashboard.pdf");
